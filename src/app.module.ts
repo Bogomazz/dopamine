@@ -2,22 +2,26 @@ import { Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { GraphQLModule } from '@nestjs/graphql';
 import { ApolloDriver, ApolloDriverConfig } from '@nestjs/apollo';
-import { MongooseModule } from '@nestjs/mongoose';
+import { TypeOrmModule } from '@nestjs/typeorm';
 import { join } from 'path';
 import { TasksModule } from './tasks/tasks.module';
+import { UsersModule } from './users/users.module';
 
 @Module({
   imports: [
     ConfigModule.forRoot({
       isGlobal: true,
     }),
-    MongooseModule.forRootAsync({
+    TypeOrmModule.forRootAsync({
       inject: [ConfigService],
       useFactory: (configService: ConfigService) => ({
-        uri: configService.get<string>(
-          'MONGODB_URI',
-          'mongodb://localhost:27017/dophamin',
+        type: 'postgres',
+        url: configService.get<string>(
+          'DATABASE_URL',
+          'postgresql://postgres:postgres@localhost:5432/dophamin',
         ),
+        autoLoadEntities: true,
+        synchronize: true,
       }),
     }),
     GraphQLModule.forRoot<ApolloDriverConfig>({
@@ -27,6 +31,7 @@ import { TasksModule } from './tasks/tasks.module';
       playground: true,
     }),
     TasksModule,
+    UsersModule,
   ],
 })
 export class AppModule {}

@@ -1,13 +1,11 @@
 import { Module } from '@nestjs/common';
-import { MongooseModule } from '@nestjs/mongoose';
-import { Task, TaskSchema } from './schemas/task.schema';
+import { TypeOrmModule } from '@nestjs/typeorm';
+import { TaskEntity } from './entities/task.entity';
 import { TasksService } from './tasks.service';
 import { TasksResolver } from './tasks.resolver';
 
 @Module({
-  imports: [
-    MongooseModule.forFeature([{ name: Task.name, schema: TaskSchema }]),
-  ],
+  imports: [TypeOrmModule.forFeature([TaskEntity])],
   providers: [TasksService, TasksResolver],
 })
 export class TasksModule {}

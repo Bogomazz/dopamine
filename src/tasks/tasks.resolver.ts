@@ -1,4 +1,4 @@
-import { Resolver, Query, Mutation, Args, ID } from '@nestjs/graphql';
+import { Resolver, Query, Mutation, Args, Int } from '@nestjs/graphql';
 import { TasksService } from './tasks.service';
 import { TaskEntity } from './entities/task.entity';
 import { CreateTaskInput } from './dto/create-task.input';
@@ -12,49 +12,33 @@ export class TasksResolver {
   async createTask(
     @Args('createTaskInput') createTaskInput: CreateTaskInput,
   ): Promise<TaskEntity> {
-    const task = await this.tasksService.create(createTaskInput);
-    return this.toEntity(task);
+    return this.tasksService.create(createTaskInput);
   }
 
   @Query(() => [TaskEntity], { name: 'tasks' })
   async findAll(): Promise<TaskEntity[]> {
-    const tasks = await this.tasksService.findAll();
-    return tasks.map((task) => this.toEntity(task));
+    return this.tasksService.findAll();
   }
 
   @Query(() => TaskEntity, { name: 'task' })
   async findOne(
-    @Args('id', { type: () => ID }) id: string,
+    @Args('id', { type: () => Int }) id: number,
   ): Promise<TaskEntity> {
-    const task = await this.tasksService.findOne(id);
-    return this.toEntity(task);
+    return this.tasksService.findOne(id);
   }
 
   @Mutation(() => TaskEntity)
   async updateTask(
-    @Args('id', { type: () => ID }) id: string,
+    @Args('id', { type: () => Int }) id: number,
     @Args('updateTaskInput') updateTaskInput: UpdateTaskInput,
   ): Promise<TaskEntity> {
-    const task = await this.tasksService.update(id, updateTaskInput);
-    return this.toEntity(task);
+    return this.tasksService.update(id, updateTaskInput);
   }
 
   @Mutation(() => TaskEntity)
   async removeTask(
-    @Args('id', { type: () => ID }) id: string,
+    @Args('id', { type: () => Int }) id: number,
   ): Promise<TaskEntity> {
-    const task = await this.tasksService.remove(id);
-    return this.toEntity(task);
-  }
-
-  private toEntity(task: any): TaskEntity {
-    return {
-      id: task._id.toString(),
-      title: task.title,
-      description: task.description,
-      status: task.status,
-      createdAt: task.createdAt,
-      updatedAt: task.updatedAt,
-    };
+    return this.tasksService.remove(id);
   }
 }

@@ -1,25 +1,32 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
-import { InjectModel } from '@nestjs/mongoose';
-import { Model } from 'mongoose';
-import { Task, TaskDocument } from './schemas/task.schema';
+import { InjectRepository } from '@nestjs/typeorm';
+import { Repository } from 'typeorm';
+import { TaskEntity } from './entities/task.entity';
 import { CreateTaskInput } from './dto/create-task.input';
 import { UpdateTaskInput } from './dto/update-task.input';
 
 @Injectable()
 export class TasksService {
-  constructor(@InjectModel(Task.name) private taskModel: Model<TaskDocument>) {}
+  constructor(
+    @InjectRepository(TaskEntity)
+    private taskRepository: Repository<TaskEntity>,
+  ) {}
 
-  async create(createTaskInput: CreateTaskInput): Promise<TaskDocument> {
-    const task = new this.taskModel(createTaskInput);
-    return task.save();
+  async create(createTaskInput: CreateTaskInput): Promise<TaskEntity> {
+    const task = this.taskRepository.create(createTaskInput);
+    const saved = await this.taskRepository.save(task);
+    return this.findOne(saved.id);
   }
 
-  async findAll(): Promise<TaskDocument[]> {
-    return this.taskModel.find().exec();
+  async findAll(): Promise<TaskEntity[]> {
+    return this.taskRepository.find({ relations: ['user'] });
   }
 
-  async findOne(id: string): Promise<TaskDocument> {
-    const task = await this.taskModel.findById(id).exec();
+  async findOne(id: number): Promise<TaskEntity> {
+    const task = await this.taskRepository.findOne({
+      where: { id },
+      relations: ['user'],
+    });
     if (!task) {
       throw new NotFoundException(`Task with ID "${id}" not found`);
     }
@@ -27,23 +34,20 @@ export class TasksService {
   }
 
   async update(
-    id: string,
+    id: number,
     updateTaskInput: UpdateTaskInput,
-  ): Promise<TaskDocument> {
-    const task = await this.taskModel
-      .findByIdAndUpdate(id, updateTaskInput, { new: true })
-      .exec();
+  ): Promise<TaskEntity> {
+    await this.taskRepository.update(id, updateTaskInput);
+    const task = await this.findOne(id);
     if (!task) {
       throw new NotFoundException(`Task with ID "${id}" not found`);
     }
     return task;
   }
 
-  async remove(id: string): Promise<TaskDocument> {
-    const task = await this.taskModel.findByIdAndDelete(id).exec();
-    if (!task) {
-      throw new NotFoundException(`Task with ID "${id}" not found`);
-    }
+  async remove(id: number): Promise<TaskEntity> {
+    const task = await this.findOne(id);
+    await this.taskRepository.delete(id);
     return task;
   }
 }

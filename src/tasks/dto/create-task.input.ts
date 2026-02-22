@@ -1,4 +1,4 @@
-import { InputType, Field } from '@nestjs/graphql';
+import { InputType, Field, Int } from '@nestjs/graphql';
 import { TaskStatus } from '../enums/task-status.enum';
 
 @InputType()
@@ -11,4 +11,10 @@ export class CreateTaskInput {
 
   @Field(() => TaskStatus, { nullable: true, defaultValue: TaskStatus.TODO })
   status?: TaskStatus;
+
+  @Field(() => Int, { defaultValue: 0 })
+  score: number;
+
+  @Field(() => Int)
+  userId: number;
 }
